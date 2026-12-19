@@ -1,0 +1,17 @@
+# Python virtual environment and cache
+venv/
+__pycache__/
+*.py[cod]
+
+# Large datasets and trained model artifacts
+data/*.csv
+data/*.joblib
+
+# Generated runtime logs (reproducible via run_eval.ps1)
+logs/
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.zed/

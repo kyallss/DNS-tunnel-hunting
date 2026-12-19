@@ -1,0 +1,11 @@
+# Rule 1: Detect unusually long DNS queries (generic DNS tunneling indicator)
+alert dns any any -> any 53 (msg:"DNS Tunneling - Long DNS Query (>60 bytes)"; dns.query; bsize:>60; sid:1000001; rev:1;)
+
+# Rule 2: Detect long hex-encoded subdomains (dnscat2 signature)
+alert dns any any -> any 53 (msg:"DNS Tunneling - Hex-Encoded Subdomain (dnscat2)"; dns.query; pcre:"/^[a-f0-9]{30,}\./i"; sid:1000002; rev:1;)
+
+# Rule 3: Detect DNS NULL record queries (QTYPE=10 / 0x000a, QCLASS=IN / 0x0001 - iodine signature)
+alert udp any any -> any 53 (msg:"DNS Tunneling - NULL Record Query (iodine)"; content:"|00 0a 00 01|"; offset:12; sid:1000003; rev:1;)
+
+# Rule 4: Detect high volume of DNS queries from a single source
+alert dns any any -> any 53 (msg:"DNS Tunneling - High DNS Query Rate"; dns.query; bsize:>0; threshold:type both, track by_src, count 150, seconds 10; sid:1000004; rev:1;)

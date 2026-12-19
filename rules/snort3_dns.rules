@@ -1,0 +1,11 @@
+# Rule 1: Detect large DNS query UDP payloads (generic DNS tunneling indicator)
+alert udp any any -> any 53 (msg:"DNS Tunneling - Large DNS Query Payload (>100 bytes)"; dsize:>100; sid:2000001; rev:1;)
+
+# Rule 2: Detect long hex-encoded labels in DNS payload (dnscat2 signature)
+alert udp any any -> any 53 (msg:"DNS Tunneling - Hex-Encoded Payload (dnscat2)"; pcre:"/[a-f0-9]{30,}/i"; sid:2000002; rev:1;)
+
+# Rule 3: Detect DNS NULL record queries (QTYPE=10 / 0x000a, QCLASS=IN / 0x0001 - iodine signature)
+alert udp any any -> any 53 (msg:"DNS Tunneling - NULL Record Query (iodine)"; content:"|00 0a 00 01|", offset 12; sid:2000003; rev:1;)
+
+# Rule 4: Detect high volume of DNS queries from a single source
+alert udp any any -> any 53 (msg:"DNS Tunneling - High DNS Query Rate"; detection_filter:track by_src, count 150, seconds 10; sid:2000004; rev:1;)
